@@ -1,0 +1,37 @@
+# ---- .NET ----
+bin/
+obj/
+out/
+*.user
+*.suo
+.vs/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+project.lock.json
+*.binlog
+
+# ---- EF / runtime ----
+logs/
+*.mdf
+*.ldf
+
+# ---- Secrets / env ----
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# ---- Node / frontend (Phase 2) ----
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
