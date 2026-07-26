@@ -1,0 +1,15 @@
+# Keep the API build context (repo root) small and cache-friendly.
+**/bin/
+**/obj/
+**/out/
+web/node_modules/
+web/dist/
+**/.vs/
+**/.vscode/
+.git/
+.github/
+logs/
+*.user
+.env
+.env.*
+!.env.example

@@ -16,7 +16,11 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString, sql =>
-                sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
+            {
+                sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                // Retry transient failures — notably while SQL Server is still warming up in Docker.
+                sql.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
+            }));
 
         // Expose the same context through the Application-layer abstraction.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());

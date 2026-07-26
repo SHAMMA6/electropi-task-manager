@@ -31,8 +31,12 @@ try
 
     // Apply migrations and seed demo data on startup. This is a deliberate demo convenience so
     // the local run and the live URL are both populated instantly; in real prod, migrations would
-    // run as a separate, gated deployment step.
-    await MigrateAndSeedAsync(app);
+    // run as a separate, gated deployment step. Integration tests supply their own SQLite schema,
+    // so the "Testing" environment opts out.
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        await MigrateAndSeedAsync(app);
+    }
 
     app.UseExceptionHandler();
     app.UseSerilogRequestLogging();
@@ -53,7 +57,10 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+// Don't swallow the control-flow exceptions the host/WebApplicationFactory use to stop the
+// entry point (e.g. during integration tests) — only genuine startup failures are fatal.
+catch (Exception ex) when (ex is not Microsoft.Extensions.Hosting.HostAbortedException
+    && ex.GetType().Name != "StopTheHostException")
 {
     Log.Fatal(ex, "Application terminated unexpectedly during startup.");
 }

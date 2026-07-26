@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElectroPi.TaskManager.Infra
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElectroPi.TaskManager.Api", "src\ElectroPi.TaskManager.Api\ElectroPi.TaskManager.Api.csproj", "{10781B8D-8BD7-4495-AE94-179785009984}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElectroPi.TaskManager.Tests", "tests\ElectroPi.TaskManager.Tests\ElectroPi.TaskManager.Tests.csproj", "{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -71,6 +75,18 @@ Global
 		{10781B8D-8BD7-4495-AE94-179785009984}.Release|x64.Build.0 = Release|Any CPU
 		{10781B8D-8BD7-4495-AE94-179785009984}.Release|x86.ActiveCfg = Release|Any CPU
 		{10781B8D-8BD7-4495-AE94-179785009984}.Release|x86.Build.0 = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|x64.Build.0 = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Debug|x86.Build.0 = Debug|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|x64.ActiveCfg = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|x64.Build.0 = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|x86.ActiveCfg = Release|Any CPU
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,5 +96,6 @@ Global
 		{A8E4671C-102F-4BA1-A4F7-967F2AA33857} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{A151F08C-4631-4045-8B4C-D4CB3BF92110} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{10781B8D-8BD7-4495-AE94-179785009984} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{56F4CBC3-E54B-48D8-B6A5-20A076E98CB8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

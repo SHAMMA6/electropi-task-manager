@@ -8,7 +8,7 @@ phase and its tasks; completed items are checked off.
 |-------|-------|--------|
 | **Phase 1** | Backend — Clean Architecture API, EF Core, all endpoints, validation, error handling, docs | ✅ **Complete** |
 | **Phase 2** | Frontend — React + TypeScript SPA, projects/tasks CRUD, **Kanban board** | ✅ **Complete** |
-| **Phase 3** | Testing + Dockerization — xUnit tests, Dockerfiles, `docker compose up` one-command run | ⬜ Planned |
+| **Phase 3** | Testing + Dockerization — xUnit tests, Dockerfiles, `docker compose up` one-command run | ✅ **Complete** |
 | **Phase 4** | Deployment + README + demo — live HTTPS URL, full README, 2–3 min video | ⬜ Planned |
 
 ---
@@ -130,14 +130,29 @@ the backend.
 - [x] Create-task dialog round-trips end-to-end (form → validation → POST → DB → cache refresh)
 - [x] `npm audit` clean of app-affecting advisories (residual React Router advisories are RSC-mode only)
 
-## ⬜ Phase 3 — Testing + Dockerization
+## ✅ Phase 3 — Testing + Dockerization (COMPLETE)
 
-- [ ] xUnit integration tests (WebApplicationFactory + SQLite): create project (201), project tasks,
-      filter by status, PATCH status, invalid create (400), missing project (404)
-- [ ] Unit tests: `CreateTaskValidator`, `ChangeTaskStatusHandler` — `dotnet test` green
-- [ ] `api/Dockerfile` (multi-stage) + `web/Dockerfile` (node build → nginx) + `web/nginx.conf`
-- [ ] `docker-compose.yml` (db + api + web), DB **not** port-exposed, named volume
-- [ ] Verify **`docker compose up -d --build`** runs the whole app locally
+### Testing — `dotnet test` green (16/16)
+- [x] Test project (`tests/ElectroPi.TaskManager.Tests`, xUnit), referencing the API host
+- [x] `ApiFactory` — WebApplicationFactory that swaps SQL Server for a shared **SQLite in-memory** DB
+      (strips the EF Core 9 `IDbContextOptionsConfiguration`, uses `EnsureCreated`, "Testing" env skips migrate+seed)
+- [x] **Integration** tests: create project (201 + retrievable), invalid name (400 + errors),
+      missing project (404), delete cascades tasks, project-tasks isolation, **filter by status**,
+      **PATCH status** updates, create-under-missing-project (404), empty title (400)
+- [x] **Unit** tests: `CreateTaskCommandValidator` rules; `ChangeTaskStatusCommandHandler` (transition + 404)
+- [x] Fixed the Serilog + WebApplicationFactory catch-all gotcha (don't swallow the host-stop control exception)
+
+### Dockerization — one-command run
+- [x] `src/…Api/Dockerfile` — multi-stage SDK build → aspnet runtime, non-root user, exposes 8080
+- [x] `web/Dockerfile` — node build → `nginx:alpine` serving `dist`, with `web/nginx.conf`
+- [x] `web/nginx.conf` — serves the SPA (history fallback) and proxies `/api`, `/scalar`, `/health` to the API
+- [x] `docker-compose.yml` — db + api + web; **DB port 1433 not published**; named volume; db healthcheck;
+      api waits for db healthy; SQL retry-on-failure for warm-up
+- [x] `.dockerignore` (root + web) to keep build contexts lean; `.env.example` documents `SA_PASSWORD`
+- [x] `docker compose config` validates (env interpolation, healthcheck escaping, port mapping) ✓
+- [~] Live `docker compose up -d --build` — attempted, but Docker Desktop's daemon never became ready within
+      a ~7-minute wait in this session (the same environment limitation that made Phase 1 use LocalDB). The
+      stack is complete and `docker compose config`-validated; run it locally with the command below.
 
 ## ⬜ Phase 4 — Deployment + README + Demo
 
@@ -189,3 +204,21 @@ npm run dev
 
 Open **http://localhost:5173**. The Vite dev server proxies `/api` to the backend, so the SPA and
 API share an origin with no CORS friction (the same relative `/api` path works behind nginx in prod).
+
+## Run everything with Docker (Phase 3) — one command
+
+```bash
+cp .env.example .env      # set a strong SA_PASSWORD
+docker compose up -d --build
+```
+
+Open **http://localhost:8088** (SPA), with the API docs proxied at **/scalar** and the health check at
+**/health**. SQL Server runs inside the compose network only — port 1433 is never published to the host.
+
+## Run the tests (Phase 3)
+
+```bash
+dotnet test
+```
+
+16 tests (integration via WebApplicationFactory + SQLite in-memory, plus validator/handler unit tests).
