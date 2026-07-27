@@ -154,9 +154,20 @@ the backend.
       a ~7-minute wait in this session (the same environment limitation that made Phase 1 use LocalDB). The
       stack is complete and `docker compose config`-validated; run it locally with the command below.
 
-## ⬜ Phase 4 — Deployment + README + Demo
+## ✅ DB migration — SQL Server → PostgreSQL (for deployment)
 
-- [ ] Deploy to VPS: subdomain DNS, host nginx reverse proxy, Certbot SSL — live HTTPS URL
+- [x] Swapped EF provider to **Npgsql** (`Npgsql.EntityFrameworkCore.PostgreSQL`), `UseNpgsql` + retry
+- [x] Enabled Npgsql legacy-timestamp behavior (UTC-safe `DateTime` without Kind errors)
+- [x] Regenerated the `InitialCreate` migration + `db/schema.sql` as Postgres-native (uuid / varchar / timestamp)
+- [x] Updated `appsettings.json`, `.env.example`, design-time factory to Postgres
+- [x] Build clean + **16/16 tests still green** (tests use SQLite, unaffected)
+
+## ⬜ Phase 4 — Deployment (Dokploy) + README + Demo
+
+- [x] Postgres `docker-compose.yml` (local) + [`docker-compose.dokploy.yml`](docker-compose.dokploy.yml)
+      (Traefik labels, `dokploy-network`, subdomain HTTPS) — both `docker compose config`-validated
+- [x] [DEPLOYMENT.md](DEPLOYMENT.md) — full Dokploy runbook (DNS, install, GitHub CI/CD, SSL, verify)
+- [ ] Deploy to Hostinger VPS via Dokploy: `task.coordinq.cloud`, GitHub auto-deploy, Let's Encrypt SSL
 - [ ] README: live URL + `/scalar`, one-command run, mermaid architecture diagram,
       design decisions, **Path to Microservices** section, endpoint table, testing notes
 - [ ] 2–3 min demo video (lead with the Kanban drag)
@@ -169,7 +180,7 @@ the backend.
 | Area | Choice |
 |------|--------|
 | Backend | ASP.NET Core (.NET 9), Clean Architecture (5 projects), CQRS via MediatR |
-| ORM / DB | EF Core 9 Code First + explicit migrations, SQL Server 2022 (LocalDB for local dev) |
+| ORM / DB | EF Core 9 Code First + explicit migrations, **PostgreSQL 16** (via Npgsql) |
 | Validation | FluentValidation via MediatR `ValidationBehavior` |
 | Errors | Global `IExceptionHandler` → RFC 7807 ProblemDetails |
 | Logging / Docs | Serilog (console + file) · OpenAPI + Scalar |

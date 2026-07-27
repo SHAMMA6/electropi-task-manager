@@ -15,11 +15,11 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("Connection string 'Default' was not configured.");
 
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(connectionString, sql =>
+            options.UseNpgsql(connectionString, npgsql =>
             {
-                sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                // Retry transient failures — notably while SQL Server is still warming up in Docker.
-                sql.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null);
+                npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                // Retry transient failures — notably while PostgreSQL is still warming up in Docker.
+                npgsql.EnableRetryOnFailure(maxRetryCount: 8, maxRetryDelay: TimeSpan.FromSeconds(10), errorCodesToAdd: null);
             }));
 
         // Expose the same context through the Application-layer abstraction.

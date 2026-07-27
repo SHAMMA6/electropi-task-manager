@@ -1,0 +1,75 @@
+# Dokploy deployment stack (Compose service).
+#
+# Routing/SSL is handled by Dokploy's Traefik. The `web` service joins the external
+# `dokploy-network` so Traefik can reach it, and the Traefik labels below publish it on the
+# subdomain over HTTPS (Let's Encrypt). `db` and `api` stay on the private `internal` network.
+#
+# Set POSTGRES_PASSWORD in the Dokploy service's Environment tab.
+# Change the Host(...) rule below to your subdomain (and point its DNS A record at the VPS).
+#
+# Alternative to the labels: delete the `labels:` block and add the domain in Dokploy's UI
+# (web service, port 80, HTTPS + Let's Encrypt) — Dokploy will generate the correct labels.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ElectroPiTaskManager
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ElectroPiTaskManager"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - internal
+
+  api:
+    build:
+      context: .
+      dockerfile: src/ElectroPi.TaskManager.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=ElectroPiTaskManager;Username=postgres;Password=${POSTGRES_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks:
+      - internal
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      # HTTPS router on the subdomain (change the host to your own).
+      - "traefik.http.routers.electropi-web.rule=Host(`task.coordinq.cloud`)"
+      - traefik.http.routers.electropi-web.entrypoints=websecure
+      - traefik.http.routers.electropi-web.tls.certresolver=letsencrypt
+      - traefik.http.services.electropi-web.loadbalancer.server.port=80
+      # HTTP router that redirects to HTTPS.
+      - "traefik.http.routers.electropi-web-http.rule=Host(`task.coordinq.cloud`)"
+      - traefik.http.routers.electropi-web-http.entrypoints=web
+      - traefik.http.routers.electropi-web-http.middlewares=electropi-https
+      - traefik.http.middlewares.electropi-https.redirectscheme.scheme=https
+
+networks:
+  internal:
+  dokploy-network:
+    external: true
+
+volumes:
+  postgres-data:
